@@ -1,0 +1,20 @@
+{
+  "name": "speakerspice-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node mcp/server.js",
+    "start:http": "node mcp/http.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "eecircuit-engine": "1.8.0",
+    "mathjs": "^13.0.0",
+    "zod": "^4.4.3"
+  }
+}
