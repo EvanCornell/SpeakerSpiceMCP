@@ -149,8 +149,9 @@ export function compileChamber(ctx, node) {
 
 export function applyDvc(p) {
   const coils = p.dvc?.coils
-  if (coils === 'parallel') return { ...p, Re: p.Re / 4, Bl: p.Bl / 2, Le: p.Le / 4 }
-  if (coils === 'one') return { ...p, Re: p.Re / 2, Bl: p.Bl / 2, Le: p.Le / 4 }
+  const lr2 = { ...(p.L2 != null ? { L2: p.L2 / 4 } : {}), ...(p.R2 != null ? { R2: p.R2 / 4 } : {}) }
+  if (coils === 'parallel') return { ...p, Re: p.Re / 4, Bl: p.Bl / 2, Le: p.Le / 4, ...lr2 }
+  if (coils === 'one') return { ...p, Re: p.Re / 2, Bl: p.Bl / 2, Le: p.Le / 4, ...lr2 }
   return p
 }
 
@@ -224,15 +225,22 @@ function compileUnit(ctx, node, d, coils, tag, primary, flowScale = 1) {
     return { ...c, x1, x2, x3, ve: `V_${x3}`, cn }
   })
   const sum = parts.map((q) => `i(${q.ve})`).join('+')
+  const lr2 = d.L2 > 0 && d.R2 > 0
+  const inductance = (a, b) => {
+    const mid = lr2 ? nl.node() : b
+    if (d.LeExp >= 0.999 || !(Le > 0)) nl.add('L', [a, mid], fmt(Math.max(Le, 1e-9)), `${note} Le`)
+    else fractionalSeries(nl, a, mid, d.LeExp, Le, ctx.band, `${note} Le^${d.LeExp}`, 3)
+    if (!lr2) return
+    nl.add('L', [mid, b], fmt(d.L2 / (k * k)), `${note} L2`)
+    resistor(nl, mid, b, d.R2 / (k * k), `${note} R2`)
+  }
   if (k === 1 && !curves?.le) {
     const q = parts[0]
-    if (d.LeExp >= 0.999 || !(Le > 0)) nl.add('L', [q.x1, q.x2], fmt(Math.max(Le, 1e-9)), `${note} Le`)
-    else fractionalSeries(nl, q.x1, q.x2, d.LeExp, Le, ctx.band, `${note} Le^${d.LeExp}`, 3)
+    inductance(q.x1, q.x2)
   } else {
     const sh = nl.node()
     for (const q of parts) nl.add('F', ['0', sh, q.ve], '1', `${q.cn} flux`)
-    if (d.LeExp >= 0.999 || !(Le > 0)) nl.add('L', [sh, '0'], fmt(Math.max(Le, 1e-9)))
-    else fractionalSeries(nl, sh, '0', d.LeExp, Le, ctx.band, `${note} Le^${d.LeExp}`, 3)
+    inductance(sh, '0')
     for (const q of parts) {
       if (curves?.le) nl.add('B', [q.x1, q.x2], `V=${curves.le(x)}*v(${sh})+${fmt(Le)}*${curves.leSlope(x)}*(${sum})*i(${vm})`, `${q.cn} Le(x)`)
       else nl.add('E', [q.x1, q.x2, sh, '0'], '1', `${q.cn} Le`)
@@ -282,13 +290,24 @@ export function compilePR(ctx, node) {
   const m3 = nl.node(); const m4 = nl.node(); const m5 = nl.node()
   const vm = `V_${m5}`
   nl.comment(`passive radiator ${note}`)
+  let xn = null
+  if (ctx.tran) {
+    xn = nl.node()
+    nl.add('F', ['0', xn, vm], '1', `${note} excursion`)
+    nl.add('C', [xn, '0'], '1')
+    resistor(nl, xn, '0', 1e12)
+  }
+  const xmax = Number(p.Xmax) || 15
+  const k = ctx.nonlinear && xn ? stiffnessRatio(p.nl, xmax) : null
   if (Rm > 0) resistor(nl, '0', m2, Rm, `${note} Rms`)
   nl.add('L', [m2, m3], fmt(Math.max(Mm, 1e-9)), `${note} mass`)
-  nl.add('C', [m3, m4], fmt(Cm), `${note} compliance`)
+  if (k) nl.add('B', [m3, m4], `V=${fmt(1 / Cm)}*${pwlOf(k, curveSpan(xmax), `v(${xn})`)}*v(${xn})`, `${note} Kms(x)`)
+  else nl.add('C', [m3, m4], fmt(Cm), `${note} compliance`)
   nl.add('E', [m4, m5, front, rear], fmt(Sd), `${note} acoustic reaction`)
   nl.lines.push(`${vm} ${m5} 0 DC 0 ; ${note} velocity`)
   nl.add('F', [rear, front, vm], fmt(Sd), `${note} flow`)
   for (const face of ['front', 'rear']) recordFlow(ctx, node.id, face, vm, Sd, Sd)
+  ctx.map.passives.push({ id: node.id, x: xn, nonlinear: !!k })
   exposedFaces(ctx, node, Sd, false)
 }
 

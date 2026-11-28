@@ -3,7 +3,7 @@ export const SCHEMA_VERSION = 3
 export const DEFAULT_PARAMS = {
   driver: {
     Fs: 30, Qts: 0.45, Qes: 0.5, Qms: 5, Vas: 60, Re: 3.6, Bl: 15, Mms: 150,
-    Cms: 0.19, Sd: 480, Le: 1.5, LeExp: 1, Xmax: 15, Rms: 4,
+    Cms: 0.19, Sd: 480, Le: 1.5, LeExp: 1, L2: 0, R2: 0, Xmax: 15, Rms: 4,
     count: 1, wiring: 'parallel', dvc: null, label: 'Driver',
   },
   chamber: {
@@ -14,7 +14,7 @@ export const DEFAULT_PARAMS = {
     S1: 80, S2: 80, length: 30, flare: 'conical', ecFactor: 1,
     loss: 1, throatK: 0.5, mouthK: 0.5, taps: [], label: 'Port',
   },
-  pr: { Mmd: 85, Cms: 0.35, Rms: 3, Sd: 480, addedMass: 0, count: 1, label: 'Passive Radiator' },
+  pr: { Mmd: 85, Cms: 0.35, Rms: 3, Sd: 480, Xmax: 15, addedMass: 0, count: 1, label: 'Passive Radiator' },
   radiation: { space: 'half', label: 'Radiation' },
 }
 

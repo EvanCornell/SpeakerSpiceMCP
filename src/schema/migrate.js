@@ -4,6 +4,7 @@ import {
 } from './version.js'
 import { wiresFromLoads, liveWires, allTerminals } from './wires.js'
 import { normalizeDsp } from './dsp.js'
+import { kmsOnly } from '../engine/nonlinear.js'
 
 const LEGACY_EC_FACTOR = 0.732
 
@@ -89,6 +90,7 @@ function normalize(proj) {
   const nodes = (proj.nodes || []).map((n) => {
     const params = { ...clone(DEFAULT_PARAMS[n.type] || {}), ...clone(n.params || {}) }
     if (n.type === 'driver' && (params.wiring === 'single' || !params.wiring)) params.wiring = 'parallel'
+    if (params.nl) params.nl = kmsOnly(params.nl, params.Xmax)
     return { id: n.id, type: n.type, position: clone(n.position) || { x: 0, y: 0 }, params }
   })
   const rawEdges = [...(proj.edges || [])]

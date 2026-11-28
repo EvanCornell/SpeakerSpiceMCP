@@ -1,11 +1,27 @@
-export const NL_PARAMS = ['Bl', 'Cms', 'Kms', 'Le']
+export const NL_PARAMS = ['Bl', 'Kms', 'Le']
+
+export const PR_NL_PARAMS = ['Kms']
 
 export function emptyCurve() {
   return { points: [], table: null }
 }
 
 export function defaultNL() {
-  return { Bl: emptyCurve(), Cms: emptyCurve(), Kms: emptyCurve(), Le: emptyCurve() }
+  return { Bl: emptyCurve(), Kms: emptyCurve(), Le: emptyCurve() }
+}
+
+const CMS_SAMPLES = 81
+
+export function kmsOnly(nl, xmax) {
+  if (!nl || !('Cms' in nl)) return nl
+  const { Cms, ...rest } = nl
+  if (!curveHasContent(Cms) || curveHasContent(rest.Kms)) return rest
+  const span = Math.max(4 * (Number(xmax) || 0), 20)
+  const table = Array.from({ length: CMS_SAMPLES }, (_, i) => {
+    const x = Number((-span + (2 * span * i) / (CMS_SAMPLES - 1)).toFixed(6))
+    return [x, 1 / evalCurve(Cms, x, xmax)]
+  })
+  return { ...rest, Kms: { points: [], table } }
 }
 
 export function curveHasContent(curve) {

@@ -51,6 +51,8 @@ export function driverSI(p) {
     Re: ((p.Re || 4) * s) / par,
     Le: (((p.Le || 1) * 1e-3) * s) / par,
     LeExp: p.LeExp ?? 1,
+    L2: (((Number(p.L2) || 0) * 1e-3) * s) / par,
+    R2: ((Number(p.R2) || 0) * s) / par,
     Bl: (p.Bl || 15) * s,
     Sd: Sd * n,
     Mms: Mms * n,

@@ -34,6 +34,8 @@ Handles: `front` (out), `rear` (out). Both may fan out; unconnected side
 radiates into half space by default.
 Params: `Fs` Hz, `Qes`, `Qms`, `Vas` L, `Re` Ω, `Bl` T·m, `Mms` g, `Cms` mm/N,
 `Rms` kg/s, `Sd` cm², `Le` mH, `LeExp` (semi-inductance exponent 0.5–1),
+`L2` mH and `R2` Ω (Klippel LR-2 semi-inductance: L2 shunted by R2 in series
+after Le, as a Klippel report lists them; 0 = off),
 `Xmax` mm, `Znom` Ω (nominal impedance of one coil, for showing watts; the
 library's listed figure, or null to estimate it from Re and Qes), `count` (drivers in this node), `wiring` `series|parallel|series-parallel`
 (how the node's drivers are joined), `dvc` `null` or `{coils: series|parallel|one}`
@@ -68,8 +70,9 @@ mouth area cm², `length` cm, `flare` `conical|exponential|parabolic|hypex`,
 `radiation` node set to `space: "rigid"`.
 
 ### pr — passive radiator
-Handle: `in`. Params: `Mmd` g, `Cms` mm/N, `Rms`, `Sd` cm², `addedMass` g,
-`space` (radiating space), `label`.
+Handles: `front`, `rear`, as a driver's; an unconnected face radiates into
+half space. Params: `Mmd` g, `Cms` mm/N, `Rms`, `Sd` cm², `Xmax` mm,
+`addedMass` g, `count`, `label`.
 
 ### radiation — termination
 Handle: `in`. Params: `space` = `free|half|quarter|eighth` (4π/2π/π/π/2),

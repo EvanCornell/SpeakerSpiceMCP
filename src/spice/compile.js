@@ -45,7 +45,7 @@ export function compileProject(proj, analysis, opts = {}) {
     masking: !!analysis.masking,
     probes: [],
     endFlowProbes: [],
-    map: { channels: [], drivers: [], waveguides: [], radiators: [], probes: [], flowProbes: [], handleFlows: {} },
+    map: { channels: [], drivers: [], passives: [], waveguides: [], radiators: [], probes: [], flowProbes: [], handleFlows: {} },
   }
   const handleProbes = []
   for (const p of proj.probes || []) {
