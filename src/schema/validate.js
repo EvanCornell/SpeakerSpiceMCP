@@ -51,6 +51,7 @@ export function validateProject(proj) {
       const v = Number(n.params?.[k])
       if (!(v > 0)) errors.push(`${name}: ${k} must be greater than zero`)
     }
+    if (n.type === 'driver' && Number(n.params?.LeExp) > 1) warn(n.id, `Le exp. ${n.params.LeExp} is above 1, so it is treated as 1, a plain inductor. Use 0.3–1.`)
     for (const t of n.params?.taps || []) {
       const pos = Number(t.position)
       const len = Number(n.params.length)
